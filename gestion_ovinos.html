@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestion de Ganado Ovino</title>
+<style>
+:root {
+    --color-primary: #558B2F;
+    --color-primary-dark: #33691E;
+    --color-primary-light: #7CB342;
+    --color-accent: #FBC02D;
+    --color-accent-dark: #F9A825;
+    --color-bg-card: #D7CCC8;
+    --color-bg-card-light: #EFEBE9;
+    --color-text: #212121;
+    --color-text-soft: #5D4037;
+    --color-white: #FFFFFF;
+    --color-border: #BCAAA4;
+    --color-bg-page: #F5F1EE;
+    --color-danger: #C62828;
+    --color-danger-light: #FFEBEE;
+    --color-info: #1565C0;
+    --color-info-light: #E3F2FD;
+    --color-warning: #EF6C00;
+    --color-warning-light: #FFF3E0;
+    --shadow-sm: 0 1px 3px rgba(33, 33, 33, 0.08);
+    --shadow-md: 0 4px 12px rgba(33, 33, 33, 0.12);
+    --shadow-lg: 0 8px 24px rgba(33, 33, 33, 0.15);
+    --radius: 8px;
+    --transition: all 0.2s ease;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--color-bg-page); color: var(--color-text); line-height: 1.5; min-height: 100vh; }
+header { background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%); color: var(--color-white); padding: 1.25rem 2rem; box-shadow: var(--shadow-md); position: sticky; top: 0; z-index: 100; }
+.header-content { max-width: 1500px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.logo { display: flex; align-items: center; gap: 0.75rem; }
+.logo-mark { width: 44px; height: 44px; background-color: var(--color-accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.3rem; color: var(--color-primary-dark); box-shadow: var(--shadow-sm); }
+.logo h1 { font-size: 1.4rem; font-weight: 600; letter-spacing: 0.3px; }
+.logo p { font-size: 0.78rem; opacity: 0.9; margin-top: 2px; }
+nav { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.nav-btn { background: transparent; color: var(--color-white); border: 2px solid transparent; padding: 0.55rem 1.1rem; border-radius: var(--radius); font-size: 0.92rem; font-weight: 500; cursor: pointer; transition: var(--transition); font-family: inherit; }
+.nav-btn:hover { background-color: rgba(255, 255, 255, 0.15); }
+.nav-btn.active { background-color: var(--color-accent); color: var(--color-text); font-weight: 600; box-shadow: var(--shadow-sm); }
+main { max-width: 1500px; margin: 0 auto; padding: 2rem; }
+.view { display: none; animation: fadeIn 0.3s ease; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.view-header { margin-bottom: 1.75rem; padding-bottom: 1rem; border-bottom: 2px solid var(--color-bg-card); display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; }
+.view-header h2 { font-size: 1.85rem; color: var(--color-primary-dark); font-weight: 700; margin-bottom: 0.25rem; }
+.view-header p { color: var(--color-text-soft); font-size: 0.95rem; }
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+.metric-card { background-color: var(--color-bg-card); padding: 1.25rem 1.4rem; border-radius: var(--radius); border-left: 5px solid var(--color-primary); box-shadow: var(--shadow-sm); transition: var(--transition); }
+.metric-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.metric-card.accent { border-left-color: var(--color-accent); }
+.metric-card.dark { border-left-color: var(--color-primary-dark); }
+.metric-card.warning { border-left-color: var(--color-warning); }
+.metric-card.info { border-left-color: var(--color-info); }
+.metric-label { font-size: 0.78rem; color: var(--color-text-soft); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 0.6rem; }
+.metric-value { font-size: 2.1rem; font-weight: 700; color: var(--color-primary-dark); line-height: 1; }
+.metric-card.accent .metric-value { color: var(--color-accent-dark); }
+.metric-card.warning .metric-value { color: var(--color-warning); }
+.metric-card.info .metric-value { color: var(--color-info); }
+.metric-unit { font-size: 0.95rem; color: var(--color-text-soft); font-weight: 500; margin-left: 0.25rem; }
+.metric-detail { font-size: 0.82rem; color: var(--color-text-soft); margin-top: 0.5rem; }
+.dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+.panel { background-color: var(--color-white); padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--color-border); }
+.panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--color-bg-card); }
+.panel-header h3 { color: var(--color-primary-dark); font-size: 1.1rem; font-weight: 600; }
+.panel-badge { background-color: var(--color-primary); color: var(--color-white); padding: 0.2rem 0.7rem; border-radius: 12px; font-size: 0.78rem; font-weight: 600; }
+.panel-badge.warning { background-color: var(--color-warning); }
+.panel-badge.danger { background-color: var(--color-danger); }
+.distribution-list { list-style: none; }
+.distribution-item { display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0; border-bottom: 1px solid var(--color-bg-card-light); }
+.distribution-item:last-child { border-bottom: none; }
+.dist-label { font-weight: 500; color: var(--color-text); min-width: 120px; }
+.dist-bar-wrap { flex: 1; margin: 0 1rem; height: 8px; background-color: var(--color-bg-card-light); border-radius: 4px; overflow: hidden; min-width: 80px; }
+.dist-bar { height: 100%; background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light)); border-radius: 4px; transition: width 0.5s ease; }
+.dist-count { font-weight: 700; color: var(--color-primary-dark); min-width: 30px; text-align: right; }
+.alert-list { list-style: none; max-height: 360px; overflow-y: auto; }
+.alert-item { padding: 0.85rem; margin-bottom: 0.6rem; background-color: var(--color-bg-card-light); border-radius: var(--radius); border-left: 4px solid var(--color-warning); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: var(--transition); }
+.alert-item:hover { background-color: var(--color-bg-card); transform: translateX(2px); }
+.alert-item.danger { border-left-color: var(--color-danger); }
+.alert-item.info { border-left-color: var(--color-info); }
+.alert-content { flex: 1; }
+.alert-title { font-weight: 600; color: var(--color-text); font-size: 0.92rem; }
+.alert-desc { font-size: 0.82rem; color: var(--color-text-soft); margin-top: 0.2rem; }
+.alert-date { font-size: 0.78rem; color: var(--color-text-soft); white-space: nowrap; margin-left: 0.5rem; }
+.toolbar { background-color: var(--color-bg-card); padding: 1.1rem; border-radius: var(--radius); margin-bottom: 1.25rem; display: flex; gap: 0.85rem; flex-wrap: wrap; align-items: center; }
+.search-wrap { flex: 1; min-width: 260px; position: relative; }
+.search-input { width: 100%; padding: 0.7rem 1rem 0.7rem 2.5rem; border: 2px solid var(--color-border); border-radius: var(--radius); font-size: 0.94rem; background-color: var(--color-white); color: var(--color-text); font-family: inherit; transition: var(--transition); }
+.search-input:focus, .filter-select:focus, input:focus, select:focus, textarea:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(85, 139, 47, 0.15); }
+.search-icon { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--color-primary-dark); pointer-events: none; }
+.filter-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.25rem; background-color: var(--color-bg-card-light); padding: 1rem; border-radius: var(--radius); border: 1px solid var(--color-border); }
+.filter-group { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; min-width: 140px; }
+.filter-label { font-size: 0.75rem; font-weight: 600; color: var(--color-text-soft); text-transform: uppercase; letter-spacing: 0.5px; }
+.filter-select, .filter-input { padding: 0.55rem 0.75rem; border: 1px solid var(--color-border); border-radius: 6px; font-size: 0.9rem; background-color: var(--color-white); color: var(--color-text); font-family: inherit; transition: var(--transition); }
+.btn { padding: 0.7rem 1.3rem; border: none; border-radius: var(--radius); font-size: 0.93rem; font-weight: 600; cursor: pointer; transition: var(--transition); font-family: inherit; display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+.btn-primary { background-color: var(--color-primary); color: var(--color-white); box-shadow: var(--shadow-sm); }
+.btn-primary:hover { background-color: var(--color-primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn-accent { background-color: var(--color-accent); color: var(--color-text); box-shadow: var(--shadow-sm); }
+.btn-accent:hover { background-color: var(--color-accent-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn-ghost { background-color: transparent; color: var(--color-text-soft); border: 2px solid var(--color-border); }
+.btn-ghost:hover { background-color: var(--color-bg-card-light); border-color: var(--color-text-soft); }
+.btn-danger { background-color: var(--color-danger); color: var(--color-white); box-shadow: var(--shadow-sm); }
+.btn-danger:hover { background-color: #B71C1C; transform: translateY(-1px); }
+.btn-sm { padding: 0.45rem 0.85rem; font-size: 0.85rem; }
+.btn-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.toolbar-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.table-wrap { background-color: var(--color-white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--color-border); }
+.table-info { padding: 0.8rem 1.25rem; background-color: var(--color-bg-card-light); color: var(--color-text-soft); font-size: 0.86rem; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.table-info strong { color: var(--color-primary-dark); }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 900px; }
+thead { background-color: var(--color-primary); color: var(--color-white); position: sticky; top: 0; }
+th { padding: 0.85rem 1rem; text-align: left; font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.6px; white-space: nowrap; user-select: none; }
+th.sortable { cursor: pointer; transition: var(--transition); }
+th.sortable:hover { background-color: var(--color-primary-dark); }
+.sort-indicator { margin-left: 0.3rem; opacity: 0.5; font-size: 0.7rem; }
+th.sort-asc .sort-indicator, th.sort-desc .sort-indicator { opacity: 1; }
+td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--color-bg-card-light); font-size: 0.91rem; color: var(--color-text); vertical-align: middle; }
+tbody tr { transition: background-color 0.15s ease; cursor: pointer; }
+tbody tr:hover { background-color: var(--color-bg-card-light); }
+tbody tr:last-child td { border-bottom: none; }
+.tag { display: inline-block; padding: 0.18rem 0.65rem; border-radius: 12px; font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+.tag-male { background-color: rgba(85, 139, 47, 0.15); color: var(--color-primary-dark); border: 1px solid var(--color-primary); }
+.tag-female { background-color: rgba(251, 192, 45, 0.2); color: #B8860B; border: 1px solid var(--color-accent); }
+.tag-active { background-color: rgba(85, 139, 47, 0.15); color: var(--color-primary-dark); }
+.tag-inactive { background-color: var(--color-bg-card-light); color: var(--color-text-soft); }
+.tag-sold { background-color: var(--color-info-light); color: var(--color-info); }
+.tag-dead { background-color: var(--color-danger-light); color: var(--color-danger); }
+.tag-cat { background-color: var(--color-bg-card); color: var(--color-text-soft); padding: 0.22rem 0.6rem; border-radius: 4px; font-size: 0.78rem; font-weight: 500; display: inline-block; }
+.row-actions { display: flex; gap: 0.3rem; justify-content: flex-end; }
+.icon-btn { width: 32px; height: 32px; border: none; background-color: transparent; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: var(--color-text-soft); transition: var(--transition); }
+.icon-btn:hover { background-color: var(--color-bg-card); color: var(--color-primary-dark); }
+.icon-btn.danger:hover { background-color: var(--color-danger-light); color: var(--color-danger); }
+.empty-state { padding: 3rem 1.5rem; text-align: center; color: var(--color-text-soft); }
+.empty-state h4 { color: var(--color-primary-dark); margin-bottom: 0.5rem; font-size: 1.05rem; }
+.empty-state p { font-size: 0.9rem; max-width: 420px; margin: 0 auto; }
+.pagination { padding: 0.85rem 1.25rem; background-color: var(--color-bg-card-light); border-top: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.pagination-info { font-size: 0.85rem; color: var(--color-text-soft); }
+.pagination-controls { display: flex; gap: 0.3rem; align-items: center; }
+.page-btn { min-width: 34px; height: 34px; padding: 0 0.65rem; border: 1px solid var(--color-border); background-color: var(--color-white); color: var(--color-text); border-radius: 6px; cursor: pointer; font-size: 0.88rem; font-weight: 500; transition: var(--transition); font-family: inherit; }
+.page-btn:hover:not(:disabled) { background-color: var(--color-bg-card); border-color: var(--color-primary); }
+.page-btn.active { background-color: var(--color-primary); color: var(--color-white); border-color: var(--color-primary); }
+.page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(33, 33, 33, 0.65); z-index: 200; justify-content: center; align-items: center; padding: 1rem; animation: fadeIn 0.2s ease; }
+.modal-overlay.active { display: flex; }
+.modal { background-color: var(--color-white); border-radius: var(--radius); width: 100%; max-width: 820px; max-height: 92vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+.modal-sm { max-width: 480px; }
+.modal-header { background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%); color: var(--color-white); padding: 1.1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-radius: var(--radius) var(--radius) 0 0; }
+.modal-header h3 { font-size: 1.2rem; font-weight: 600; }
+.modal-header p { font-size: 0.82rem; opacity: 0.9; margin-top: 2px; }
+.modal-close { background: transparent; border: none; color: var(--color-white); font-size: 1.6rem; cursor: pointer; line-height: 1; padding: 0; width: 32px; height: 32px; border-radius: 50%; transition: var(--transition); }
+.modal-close:hover { background-color: rgba(255, 255, 255, 0.2); }
+.modal-tabs { display: flex; background-color: var(--color-bg-card-light); border-bottom: 1px solid var(--color-border); padding: 0 1rem; gap: 0.25rem; overflow-x: auto; }
+.tab-btn { background: transparent; border: none; padding: 0.85rem 1.1rem; font-size: 0.88rem; font-weight: 500; color: var(--color-text-soft); cursor: pointer; border-bottom: 3px solid transparent; transition: var(--transition); font-family: inherit; white-space: nowrap; }
+.tab-btn:hover { color: var(--color-primary-dark); }
+.tab-btn.active { color: var(--color-primary-dark); border-bottom-color: var(--color-primary); font-weight: 600; }
+.tab-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn 0.2s ease; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-group { display: flex; flex-direction: column; }
+.form-group.full { grid-column: 1 / -1; }
+label { font-size: 0.85rem; font-weight: 600; color: var(--color-text); margin-bottom: 0.35rem; }
+label .required { color: var(--color-danger); margin-left: 2px; }
+label .hint { font-weight: 400; color: var(--color-text-soft); font-size: 0.78rem; margin-left: 0.4rem; }
+input, select, textarea { padding: 0.65rem 0.85rem; border: 2px solid var(--color-border); border-radius: var(--radius); font-size: 0.92rem; background-color: var(--color-white); color: var(--color-text); font-family: inherit; transition: var(--transition); width: 100%; }
+textarea { resize: vertical; min-height: 70px; }
+.modal-footer { padding: 1rem 1.5rem; background-color: var(--color-bg-card-light); display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; border-top: 1px solid var(--color-border); flex-wrap: wrap; border-radius: 0 0 var(--radius) var(--radius); }
+.modal-footer-left { display: flex; gap: 0.5rem; }
+.modal-footer-right { display: flex; gap: 0.5rem; margin-left: auto; }
+.history-list { list-style: none; }
+.history-item { background-color: var(--color-bg-card-light); padding: 0.9rem 1rem; border-radius: var(--radius); margin-bottom: 0.6rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; border-left: 3px solid var(--color-primary); }
+.history-item.vacuna { border-left-color: var(--color-info); }
+.history-item.desparasitacion { border-left-color: var(--color-warning); }
+.history-item.tratamiento { border-left-color: var(--color-danger); }
+.history-content { flex: 1; }
+.history-meta { font-size: 0.78rem; color: var(--color-text-soft); margin-bottom: 0.25rem; display: flex; gap: 0.5rem; align-items: center; }
+.history-title { font-weight: 600; color: var(--color-text); font-size: 0.95rem; }
+.history-detail { font-size: 0.85rem; color: var(--color-text-soft); margin-top: 0.25rem; }
+.history-value { font-size: 1.15rem; font-weight: 700; color: var(--color-primary-dark); }
+.history-delta { font-size: 0.85rem; margin-left: 0.5rem; }
+.delta-up { color: var(--color-primary); }
+.delta-down { color: var(--color-danger); }
+.history-add-form { background-color: var(--color-bg-card-light); padding: 1rem; border-radius: var(--radius); margin-bottom: 1.25rem; border: 1px dashed var(--color-border); }
+.history-add-form h4 { font-size: 0.92rem; color: var(--color-primary-dark); margin-bottom: 0.75rem; font-weight: 600; }
+.weight-chart { background-color: var(--color-bg-card-light); padding: 1rem; border-radius: var(--radius); margin-bottom: 1.25rem; }
+.chart-svg { width: 100%; height: 180px; display: block; }
+.gdp-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+.gdp-stat { background-color: var(--color-white); padding: 0.75rem; border-radius: 6px; text-align: center; border: 1px solid var(--color-border); }
+.gdp-stat-label { font-size: 0.74rem; color: var(--color-text-soft); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+.gdp-stat-value { font-size: 1.3rem; font-weight: 700; color: var(--color-primary-dark); margin-top: 0.25rem; }
+.genealogy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.genealogy-box { background-color: var(--color-bg-card-light); padding: 1rem; border-radius: var(--radius); border: 1px solid var(--color-border); }
+.genealogy-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--color-text-soft); font-weight: 600; margin-bottom: 0.5rem; }
+.genealogy-link { color: var(--color-primary-dark); font-weight: 600; cursor: pointer; text-decoration: none; font-size: 0.95rem; }
+.genealogy-link:hover { text-decoration: underline; }
+.genealogy-empty { color: var(--color-text-soft); font-style: italic; font-size: 0.9rem; }
+.crias-list { background-color: var(--color-bg-card-light); padding: 1rem; border-radius: var(--radius); border: 1px solid var(--color-border); }
+.crias-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
+.cria-chip { background-color: var(--color-white); padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid var(--color-border); cursor: pointer; transition: var(--transition); font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
+.cria-chip:hover { border-color: var(--color-primary); transform: translateY(-1px); }
+.cria-tag { font-weight: 600; color: var(--color-primary-dark); }
+.detail-summary { background: linear-gradient(135deg, var(--color-bg-card-light) 0%, var(--color-bg-card) 100%); padding: 1.1rem 1.25rem; border-radius: var(--radius); margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border: 1px solid var(--color-border); }
+.detail-summary-main { display: flex; flex-direction: column; gap: 0.25rem; }
+.detail-summary-id { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color: var(--color-text-soft); font-weight: 600; }
+.detail-summary-tag { font-size: 1.6rem; font-weight: 700; color: var(--color-primary-dark); }
+.detail-summary-meta { font-size: 0.88rem; color: var(--color-text-soft); }
+.detail-summary-stats { display: flex; gap: 1.5rem; }
+.summary-stat { text-align: center; }
+.summary-stat-label { font-size: 0.72rem; text-transform: uppercase; color: var(--color-text-soft); font-weight: 600; letter-spacing: 0.5px; }
+.summary-stat-value { font-size: 1.25rem; font-weight: 700; color: var(--color-primary-dark); margin-top: 0.2rem; }
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.25rem; }
+.animal-card { background-color: var(--color-white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--color-border); transition: var(--transition); cursor: pointer; }
+.animal-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--color-primary); }
+.animal-card-header { background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%); color: var(--color-white); padding: 1.1rem 1.25rem; position: relative; }
+.animal-card.vientre .animal-card-header { background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%); color: var(--color-text); }
+.card-badge { position: absolute; top: 0.85rem; right: 0.85rem; background-color: var(--color-accent); color: var(--color-text); padding: 0.22rem 0.65rem; border-radius: 12px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.animal-card.vientre .card-badge { background-color: var(--color-primary); color: var(--color-white); }
+.card-id { font-size: 0.74rem; opacity: 0.85; margin-bottom: 0.2rem; text-transform: uppercase; letter-spacing: 1px; }
+.card-tag { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.5px; }
+.card-body { padding: 1rem 1.25rem; }
+.card-row { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--color-bg-card-light); }
+.card-row:last-child { border-bottom: none; }
+.card-key { font-size: 0.82rem; color: var(--color-text-soft); font-weight: 500; }
+.card-val { font-weight: 600; color: var(--color-text); font-size: 0.92rem; }
+.card-weight { font-size: 1.05rem; color: var(--color-primary-dark); font-weight: 700; }
+.toast { position: fixed; bottom: 2rem; right: 2rem; background-color: var(--color-primary-dark); color: var(--color-white); padding: 0.9rem 1.4rem; border-radius: var(--radius); box-shadow: var(--shadow-lg); transform: translateY(150%); transition: transform 0.3s ease; z-index: 300; max-width: 380px; font-weight: 500; font-size: 0.92rem; border-left: 4px solid var(--color-accent); }
+.toast.show { transform: translateY(0); }
+.toast.danger { background-color: var(--color-danger); border-left-color: #FFCDD2; }
+.toast.warning { background-color: var(--color-warning); border-left-color: #FFE0B2; }
+.confirm-content { text-align: center; padding: 1rem; }
+.confirm-icon { width: 56px; height: 56px; margin: 0 auto 1rem; background-color: var(--color-danger-light); color: var(--color-danger); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 700; }
+.confirm-content h4 { color: var(--color-text); font-size: 1.15rem; margin-bottom: 0.5rem; }
+.confirm-content p { color: var(--color-text-soft); font-size: 0.92rem; margin-bottom: 0.5rem; }
+footer { text-align: center; padding: 2rem; color: var(--color-text-soft); font-size: 0.85rem; border-top: 1px solid var(--color-border); margin-top: 3rem; }
+.import-area { border: 2px dashed var(--color-border); border-radius: var(--radius); padding: 2rem; text-align: center; background-color: var(--color-bg-card-light); cursor: pointer; transition: var(--transition); }
+.import-area:hover { border-color: var(--color-primary); background-color: var(--color-bg-card); }
+.import-area p { color: var(--color-text-soft); margin-top: 0.5rem; font-size: 0.9rem; }
+.import-area input[type="file"] { display: none; }
+.import-preview { margin-top: 1rem; max-height: 240px; overflow-y: auto; background-color: var(--color-white); padding: 0.5rem; border-radius: var(--radius); border: 1px solid var(--color-border); }
+.import-preview-row { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--color-bg-card-light); font-size: 0.85rem; display: flex; justify-content: space-between; }
+.import-preview-row:last-child { border-bottom: none; }
+.import-preview-row.error { background-color: var(--color-danger-light); color: var(--color-danger); }
+@media (max-width: 1100px) { .dashboard-grid { grid-template-columns: 1fr; } }
+@media (max-width: 768px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .header-content { flex-direction: column; align-items: flex-start; }
+    main { padding: 1rem; }
+    .gdp-summary { grid-template-columns: 1fr; }
+    .genealogy-grid { grid-template-columns: 1fr; }
+    .modal { max-height: 95vh; }
+}
+</style>
+</head>
+<body>
+<header>
+    <div class="header-content">
+        <div class="logo">
+            <div class="logo-mark">GO</div>
+            <div>
+                <h1>Gestion de Ganado Ovino</h1>
+                <p>Sistema de control profesional de rebano</p>
+            </div>
+        </div>
+        <nav>
+            <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+            <button class="nav-btn" data-view="inventario">Inventario</button>
+            <button class="nav-btn" data-view="sementales">Sementales</button>
+            <button class="nav-btn" data-view="vientres">Vientres</button>
+            <button class="nav-btn" data-view="sanidad">Sanidad</button>
+        </nav>
+    </div>
+</header>
+<main>
+    <section id="dashboard" class="view active">
+        <div class="view-header">
+            <div><h2>Dashboard General</h2><p>Resumen y metricas clave del rebano</p></div>
+        </div>
+        <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Animales Activos</div><div class="metric-value" id="m-total">0</div><div class="metric-detail" id="m-total-detail">Cabezas en el rebano</div></div>
+            <div class="metric-card accent"><div class="metric-label">Sementales Activos</div><div class="metric-value" id="m-sementales">0</div><div class="metric-detail">Reproductores en servicio</div></div>
+            <div class="metric-card dark"><div class="metric-label">Vientres Activos</div><div class="metric-value" id="m-vientres">0</div><div class="metric-detail">Hembras reproductoras</div></div>
+            <div class="metric-card info"><div class="metric-label">Peso Promedio</div><div class="metric-value"><span id="m-peso">0</span><span class="metric-unit">kg</span></div><div class="metric-detail">Promedio del rebano activo</div></div>
+            <div class="metric-card warning"><div class="metric-label">Alertas Sanidad</div><div class="metric-value" id="m-alertas">0</div><div class="metric-detail">Atencion requerida</div></div>
+        </div>
+        <div class="dashboard-grid">
+            <div class="panel"><div class="panel-header"><h3>Distribucion por Categoria</h3></div><ul class="distribution-list" id="dist-categoria"></ul></div>
+            <div class="panel"><div class="panel-header"><h3>Distribucion por Sexo</h3></div><ul class="distribution-list" id="dist-sexo"></ul></div>
+        </div>
+        <div class="dashboard-grid">
+            <div class="panel"><div class="panel-header"><h3>Distribucion por Raza</h3></div><ul class="distribution-list" id="dist-raza"></ul></div>
+            <div class="panel"><div class="panel-header"><h3>Resumen de Pesos</h3></div>
+                <ul class="distribution-list">
+                    <li class="distribution-item"><span class="dist-label">Peso minimo</span><span class="dist-count"><span id="m-peso-min">0</span> kg</span></li>
+                    <li class="distribution-item"><span class="dist-label">Peso maximo</span><span class="dist-count"><span id="m-peso-max">0</span> kg</span></li>
+                    <li class="distribution-item"><span class="dist-label">Peso total</span><span class="dist-count"><span id="m-peso-total">0</span> kg</span></li>
+                    <li class="distribution-item"><span class="dist-label">Mediana</span><span class="dist-count"><span id="m-peso-mediana">0</span> kg</span></li>
+                </ul>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="panel-header"><h3>Alertas y Recordatorios</h3><span class="panel-badge warning" id="alertas-badge">0</span></div>
+            <ul class="alert-list" id="alertas-list"></ul>
+        </div>
+    </section>
+
+    <section id="inventario" class="view">
+        <div class="view-header">
+            <div><h2>Inventario del Rebano</h2><p>Listado completo de animales registrados</p></div>
+            <div class="toolbar-actions">
+                <button class="btn btn-ghost btn-sm" id="btn-import"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>Importar CSV</button>
+                <button class="btn btn-accent btn-sm" id="btn-export"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Exportar CSV</button>
+                <button class="btn btn-primary" id="btn-add"><svg class="btn-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Nuevo Registro</button>
+            </div>
+        </div>
+        <div class="toolbar">
+            <div class="search-wrap">
+                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" class="search-input" id="searchInput" placeholder="Buscar por tatuaje de rancho, SINIIGA, raza o notas...">
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-clear-filters"><svg class="btn-icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>Limpiar filtros</button>
+        </div>
+        <div class="filter-row">
+            <div class="filter-group"><span class="filter-label">Sexo</span><select class="filter-select" id="filter-sexo"><option value="">Todos</option><option value="Macho">Macho</option><option value="Hembra">Hembra</option></select></div>
+            <div class="filter-group"><span class="filter-label">Categoria</span><select class="filter-select" id="filter-categoria"><option value="">Todas</option></select></div>
+            <div class="filter-group"><span class="filter-label">Raza</span><select class="filter-select" id="filter-raza"><option value="">Todas</option></select></div>
+            <div class="filter-group"><span class="filter-label">Estado</span><select class="filter-select" id="filter-estado"><option value="Activo">Activo</option><option value="">Todos</option><option value="Vendido">Vendido</option><option value="Baja">Baja</option><option value="Sacrificio">Sacrificio</option></select></div>
+            <div class="filter-group"><span class="filter-label">Peso min (kg)</span><input type="number" class="filter-input" id="filter-peso-min" placeholder="0" step="0.5"></div>
+            <div class="filter-group"><span class="filter-label">Peso max (kg)</span><input type="number" class="filter-input" id="filter-peso-max" placeholder="200" step="0.5"></div>
+        </div>
+        <div class="table-wrap">
+            <div class="table-info"><span>Mostrando <strong id="result-count">0</strong> de <strong id="result-total">0</strong> registros</span><span id="result-filter"></span></div>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="tatuajeRancho">Tatuaje Rancho<span class="sort-indicator"></span></th>
+                            <th class="sortable" data-sort="tatuajeSINIIGA">SINIIGA<span class="sort-indicator"></span></th>
+                            <th class="sortable" data-sort="raza">Raza<span class="sort-indicator"></span></th>
+                            <th class="sortable" data-sort="sexo">Sexo<span class="sort-indicator"></span></th>
+                            <th class="sortable" data-sort="categoria">Categoria<span class="sort-indicator"></span></th>
+                            <th class="sortable" data-sort="edad">Edad<span class="sort-indicator"></span></th>
+                            <th class="sortable" data-sort="peso">Peso<span class="sort-indicator"></span></th>
+                            <th class="sortable" data-sort="estado">Estado<span class="sort-indicator"></span></th>
+                            <th style="text-align: right;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-body"></tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </section>
+
+    <section id="sementales" class="view">
+        <div class="view-header"><div><h2>Modulo de Sementales</h2><p>Reproductores activos del rancho</p></div></div>
+        <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 1.5rem;">
+            <div class="metric-card"><div class="metric-label">Total Sementales</div><div class="metric-value" id="s-count">0</div></div>
+            <div class="metric-card accent"><div class="metric-label">Peso Promedio</div><div class="metric-value"><span id="s-avg">0</span><span class="metric-unit">kg</span></div></div>
+            <div class="metric-card dark"><div class="metric-label">Peso Total</div><div class="metric-value"><span id="s-total">0</span><span class="metric-unit">kg</span></div></div>
+            <div class="metric-card info"><div class="metric-label">Crias Engendradas</div><div class="metric-value" id="s-crias">0</div></div>
+        </div>
+        <div class="cards-grid" id="sementales-grid"></div>
+    </section>
+
+    <section id="vientres" class="view">
+        <div class="view-header"><div><h2>Modulo de Vientres</h2><p>Hembras reproductoras del rancho</p></div></div>
+        <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 1.5rem;">
+            <div class="metric-card"><div class="metric-label">Total Vientres</div><div class="metric-value" id="v-count">0</div></div>
+            <div class="metric-card accent"><div class="metric-label">Peso Promedio</div><div class="metric-value"><span id="v-avg">0</span><span class="metric-unit">kg</span></div></div>
+            <div class="metric-card dark"><div class="metric-label">Crias Totales</div><div class="metric-value" id="v-crias">0</div></div>
+            <div class="metric-card info"><div class="metric-label">Crias por Vientre</div><div class="metric-value" id="v-prom-crias">0</div></div>
+        </div>
+        <div class="cards-grid" id="vientres-grid"></div>
+    </section>
+
+    <section id="sanidad" class="view">
+        <div class="view-header"><div><h2>Modulo de Sanidad</h2><p>Historial y alertas sanitarias del rebano</p></div></div>
+        <div class="metrics-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 1.5rem;">
+            <div class="metric-card warning"><div class="metric-label">Alertas Activas</div><div class="metric-value" id="san-alertas">0</div><div class="metric-detail">Animales con atencion pendiente</div></div>
+            <div class="metric-card info"><div class="metric-label">Vacunas Aplicadas</div><div class="metric-value" id="san-vacunas">0</div><div class="metric-detail">Total registradas</div></div>
+            <div class="metric-card accent"><div class="metric-label">Desparasitaciones</div><div class="metric-value" id="san-despara">0</div><div class="metric-detail">Total registradas</div></div>
+            <div class="metric-card dark"><div class="metric-label">Tratamientos</div><div class="metric-value" id="san-trat">0</div><div class="metric-detail">Total registrados</div></div>
+        </div>
+        <div class="dashboard-grid">
+            <div class="panel"><div class="panel-header"><h3>Animales que requieren atencion</h3><span class="panel-badge warning" id="san-pendientes-badge">0</span></div><ul class="alert-list" id="san-pendientes"></ul></div>
+            <div class="panel"><div class="panel-header"><h3>Ultimos eventos sanitarios</h3></div><ul class="alert-list" id="san-recientes"></ul></div>
+        </div>
+    </section>
+</main>
+
+<div class="modal-overlay" id="modal-detail">
+    <div class="modal">
+        <div class="modal-header">
+            <div><h3 id="detail-title">Detalle del Animal</h3><p id="detail-subtitle">Informacion completa del registro</p></div>
+            <button class="modal-close" data-close="detail">&times;</button>
+        </div>
+        <div class="modal-tabs">
+            <button class="tab-btn active" data-tab="general">Datos Generales</button>
+            <button class="tab-btn" data-tab="pesos">Pesos</button>
+            <button class="tab-btn" data-tab="sanidadtab">Sanidad</button>
+            <button class="tab-btn" data-tab="genealogia">Genealogia</button>
+        </div>
+        <div class="modal-body">
+            <div class="detail-summary" id="detail-summary" style="display:none;"></div>
+            <div class="tab-content active" id="tab-general">
+                <form id="form-animal">
+                    <input type="hidden" name="id" id="form-id">
+                    <div class="form-grid">
+                        <div class="form-group"><label>Tatuaje de Rancho<span class="required">*</span></label><input type="text" name="tatuajeRancho" required maxlength="20" placeholder="Ej: R-145"></div>
+                        <div class="form-group"><label>Tatuaje SINIIGA<span class="required">*</span></label><input type="text" name="tatuajeSINIIGA" required maxlength="20" placeholder="Ej: MX0123456789"></div>
+                        <div class="form-group"><label>Raza<span class="required">*</span></label>
+                            <select name="raza" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="Pelibuey">Pelibuey</option>
+                                <option value="Katahdin">Katahdin</option>
+                                <option value="Dorper">Dorper</option>
+                                <option value="Suffolk">Suffolk</option>
+                                <option value="Hampshire">Hampshire</option>
+                                <option value="Romanov">Romanov</option>
+                                <option value="Charollais">Charollais</option>
+                                <option value="Texel">Texel</option>
+                                <option value="Black Belly">Black Belly</option>
+                                <option value="Saint Croix">Saint Croix</option>
+                                <option value="Cruza">Cruza</option>
+                                <option value="Otra">Otra</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Fecha de Nacimiento<span class="required">*</span></label><input type="date" name="fechaNacimiento" required></div>
+                        <div class="form-group"><label>Sexo<span class="required">*</span></label><select name="sexo" required><option value="">Seleccionar...</option><option value="Macho">Macho</option><option value="Hembra">Hembra</option></select></div>
+                        <div class="form-group"><label>Categoria<span class="required">*</span></label>
+                            <select name="categoria" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="Cordero">Cordero (cria macho)</option>
+                                <option value="Cordera">Cordera (cria hembra)</option>
+                                <option value="Borrego">Borrego (juvenil macho)</option>
+                                <option value="Borrega">Borrega (juvenil hembra)</option>
+                                <option value="Semental">Semental</option>
+                                <option value="Vientre">Vientre</option>
+                                <option value="Engorda">Engorda</option>
+                                <option value="Desecho">Desecho</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Peso inicial (kg)<span class="hint">solo nuevos</span></label><input type="number" name="pesoInicial" step="0.1" min="0.5" max="250" placeholder="Ej: 65.5"></div>
+                        <div class="form-group"><label>Estado<span class="required">*</span></label><select name="estado" required><option value="Activo">Activo</option><option value="Vendido">Vendido</option><option value="Baja">Baja por muerte</option><option value="Sacrificio">Sacrificio</option></select></div>
+                        <div class="form-group"><label>Padre<span class="hint">opcional</span></label><select name="padreId" id="select-padre"><option value="">Sin registrar</option></select></div>
+                        <div class="form-group"><label>Madre<span class="hint">opcional</span></label><select name="madreId" id="select-madre"><option value="">Sin registrar</option></select></div>
+                        <div class="form-group full"><label>Notas y observaciones</label><textarea name="notas" placeholder="Observaciones generales del animal..."></textarea></div>
+                    </div>
+                </form>
+            </div>
+            <div class="tab-content" id="tab-pesos">
+                <div class="weight-chart">
+                    <div class="gdp-summary">
+                        <div class="gdp-stat"><div class="gdp-stat-label">Peso actual</div><div class="gdp-stat-value"><span id="gdp-actual">0</span> kg</div></div>
+                        <div class="gdp-stat"><div class="gdp-stat-label">Ganancia total</div><div class="gdp-stat-value"><span id="gdp-total">0</span> kg</div></div>
+                        <div class="gdp-stat"><div class="gdp-stat-label">GDP</div><div class="gdp-stat-value"><span id="gdp-diaria">0</span> g/dia</div></div>
+                    </div>
+                    <svg class="chart-svg" id="chart-pesos" viewBox="0 0 600 180"></svg>
+                </div>
+                <div class="history-add-form">
+                    <h4>Agregar nuevo pesaje</h4>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Fecha<span class="required">*</span></label><input type="date" id="peso-fecha"></div>
+                        <div class="form-group"><label>Peso (kg)<span class="required">*</span></label><input type="number" id="peso-valor" step="0.1" min="0.5" max="250" placeholder="Ej: 68.5"></div>
+                        <div class="form-group full"><label>Notas</label><input type="text" id="peso-notas" placeholder="Opcional"></div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="btn-add-peso" style="margin-top: 0.75rem;"><svg class="btn-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Agregar pesaje</button>
+                </div>
+                <ul class="history-list" id="lista-pesos"></ul>
+            </div>
+            <div class="tab-content" id="tab-sanidadtab">
+                <div class="history-add-form">
+                    <h4>Registrar evento sanitario</h4>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Tipo<span class="required">*</span></label><select id="san-tipo"><option value="Vacuna">Vacuna</option><option value="Desparasitacion">Desparasitacion</option><option value="Tratamiento">Tratamiento</option></select></div>
+                        <div class="form-group"><label>Fecha<span class="required">*</span></label><input type="date" id="san-fecha"></div>
+                        <div class="form-group"><label>Producto<span class="required">*</span></label><input type="text" id="san-producto" placeholder="Ej: Triple Ovina"></div>
+                        <div class="form-group"><label>Dosis</label><input type="text" id="san-dosis" placeholder="Ej: 2 ml"></div>
+                        <div class="form-group full"><label>Notas</label><input type="text" id="san-notas" placeholder="Opcional"></div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="btn-add-sanidad" style="margin-top: 0.75rem;"><svg class="btn-icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Registrar evento</button>
+                </div>
+                <ul class="history-list" id="lista-sanidad"></ul>
+            </div>
+            <div class="tab-content" id="tab-genealogia">
+                <div class="genealogy-grid">
+                    <div class="genealogy-box"><div class="genealogy-label">Padre</div><div id="gen-padre">Sin registrar</div></div>
+                    <div class="genealogy-box"><div class="genealogy-label">Madre</div><div id="gen-madre">Sin registrar</div></div>
+                </div>
+                <div class="crias-list">
+                    <div class="genealogy-label">Crias registradas <span id="crias-count">(0)</span></div>
+                    <div class="crias-grid" id="gen-crias"></div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <div class="modal-footer-left">
+                <button type="button" class="btn btn-danger btn-sm" id="btn-eliminar" style="display:none;"><svg class="btn-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Eliminar</button>
+            </div>
+            <div class="modal-footer-right">
+                <button type="button" class="btn btn-ghost" data-close="detail">Cerrar</button>
+                <button type="button" class="btn btn-primary" id="btn-guardar"><svg class="btn-icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg><span id="btn-guardar-text">Guardar Registro</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-import">
+    <div class="modal modal-sm">
+        <div class="modal-header"><div><h3>Importar desde CSV</h3><p>Carga masiva de animales</p></div><button class="modal-close" data-close="import">&times;</button></div>
+        <div class="modal-body">
+            <p style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--color-text-soft);">El archivo debe tener las columnas: Tatuaje Rancho, SINIIGA, Raza, Fecha Nacimiento, Sexo, Categoria, Peso, Estado.</p>
+            <label class="import-area" id="import-drop">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary-dark)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto; display: block;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <p><strong>Click para seleccionar archivo</strong></p>
+                <p>o arrastra aqui un .csv</p>
+                <input type="file" id="import-file" accept=".csv">
+            </label>
+            <div id="import-preview-wrap" style="display:none;">
+                <h4 style="margin-top: 1rem; margin-bottom: 0.5rem; color: var(--color-primary-dark); font-size: 0.95rem;">Vista previa</h4>
+                <div class="import-preview" id="import-preview"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close="import">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="btn-confirm-import" disabled>Confirmar importacion</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-confirm">
+    <div class="modal modal-sm">
+        <div class="modal-header"><h3 id="confirm-title">Confirmar accion</h3><button class="modal-close" data-close="confirm">&times;</button></div>
+        <div class="modal-body">
+            <div class="confirm-content">
+                <div class="confirm-icon" id="confirm-icon">!</div>
+                <h4 id="confirm-message">Mensaje</h4>
+                <p id="confirm-detail"></p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-close="confirm">Cancelar</button>
+            <button type="button" class="btn btn-danger" id="btn-confirm-action">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>Sistema de Gestion de Ganado Ovino &mdash; Datos guardados localmente en este navegador</footer>
+
+<script>
+const STORAGE_KEY = 'gestion_ovinos_v2';
+const RAZAS = ['Pelibuey','Katahdin','Dorper','Suffolk','Hampshire','Romanov','Charollais','Texel','Black Belly','Saint Croix','Cruza','Otra'];
+const CATEGORIAS = ['Cordero','Cordera','Borrego','Borrega','Semental','Vientre','Engorda','Desecho'];
+const PAGE_SIZE = 25;
+
+let animales = [];
+let estado = {
+    busqueda: '',
+    filtros: { sexo: '', categoria: '', raza: '', estado: 'Activo', pesoMin: null, pesoMax: null },
+    orden: { campo: 'tatuajeRancho', direccion: 'asc' },
+    pagina: 1,
+    formModificado: false,
+    animalActual: null,
+    importData: null,
+    confirmCallback: null
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+function generarId() { return 'A' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function diasEntre(f1, f2) { return Math.round((new Date(f2) - new Date(f1)) / (1000 * 60 * 60 * 24)); }
+function calcularEdadMeses(fn) { if (!fn) return 0; const nac = new Date(fn); const hoy = new Date(); let m = (hoy.getFullYear() - nac.getFullYear()) * 12 + (hoy.getMonth() - nac.getMonth()); if (hoy.getDate() < nac.getDate()) m--; return Math.max(0, m); }
+function formatearEdad(meses) { if (meses < 1) return '< 1 mes'; if (meses < 12) return meses + (meses === 1 ? ' mes' : ' meses'); const a = Math.floor(meses / 12); const m = meses % 12; if (m === 0) return a + (a === 1 ? ' ano' : ' anos'); return a + 'a ' + m + 'm'; }
+function pesoActual(a) { if (!a.pesos || a.pesos.length === 0) return 0; return [...a.pesos].sort((x,y) => new Date(y.fecha) - new Date(x.fecha))[0].peso; }
+function calcularGDP(a) { if (!a.pesos || a.pesos.length < 2) return 0; const o = [...a.pesos].sort((x,y) => new Date(x.fecha) - new Date(y.fecha)); const dias = diasEntre(o[0].fecha, o[o.length-1].fecha); if (dias <= 0) return 0; return ((o[o.length-1].peso - o[0].peso) * 1000) / dias; }
+function obtenerCrias(id) { return animales.filter(a => a.padreId === id || a.madreId === id); }
+function buscarPorId(id) { return animales.find(a => a.id === id); }
+function formatearFecha(f) { if (!f) return ''; return new Date(f).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }); }
+function fechaHoy() { return new Date().toISOString().slice(0, 10); }
+function escapeHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
+function guardar() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(animales)); } catch (e) { mostrarToast('Error al guardar.', 'danger'); } }
+function cargar() { try { const r = localStorage.getItem(STORAGE_KEY); if (r) { animales = JSON.parse(r); return true; } } catch (e) {} return false; }
+
+function crearAnimal(d) {
+    return {
+        id: d.id || generarId(),
+        tatuajeRancho: d.tatuajeRancho || '', tatuajeSINIIGA: d.tatuajeSINIIGA || '',
+        raza: d.raza || 'Cruza', fechaNacimiento: d.fechaNacimiento || fechaHoy(),
+        sexo: d.sexo || 'Macho', categoria: d.categoria || 'Cordero',
+        estado: d.estado || 'Activo', padreId: d.padreId || null, madreId: d.madreId || null,
+        pesos: (d.pesos || []).map(p => ({ id: p.id || generarId(), fecha: p.fecha, peso: parseFloat(p.peso), notas: p.notas || '' })),
+        sanidad: (d.sanidad || []).map(s => ({ id: s.id || generarId(), fecha: s.fecha, tipo: s.tipo, producto: s.producto || '', dosis: s.dosis || '', notas: s.notas || '' })),
+        notas: d.notas || '', fechaRegistro: d.fechaRegistro || fechaHoy()
+    };
+}
+
+function cargarDatosIniciales() {
+    const hoy = new Date();
+    const rm = (m) => { const d = new Date(hoy); d.setMonth(d.getMonth() - m); return d.toISOString().slice(0, 10); };
+    const rd = (n) => { const d = new Date(hoy); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+    animales = [
+        crearAnimal({ tatuajeRancho:'R-001', tatuajeSINIIGA:'MX0100012345', raza:'Dorper', fechaNacimiento:rm(36), sexo:'Macho', categoria:'Semental', estado:'Activo', notas:'Excelente reproductor, linea genetica premium', pesos:[{fecha:rm(12),peso:75},{fecha:rm(6),peso:84},{fecha:rm(1),peso:92.5}], sanidad:[{tipo:'Vacuna',fecha:rm(11),producto:'Triple Ovina',dosis:'2 ml',notas:'Aplicacion anual'},{tipo:'Desparasitacion',fecha:rm(4),producto:'Ivermectina',dosis:'1 ml/50kg',notas:''}] }),
+        crearAnimal({ tatuajeRancho:'R-002', tatuajeSINIIGA:'MX0100012346', raza:'Katahdin', fechaNacimiento:rm(30), sexo:'Macho', categoria:'Semental', estado:'Activo', pesos:[{fecha:rm(2),peso:88}], sanidad:[{tipo:'Vacuna',fecha:rm(2),producto:'Clostridial',dosis:'2 ml'}] }),
+        crearAnimal({ tatuajeRancho:'R-003', tatuajeSINIIGA:'MX0100012347', raza:'Suffolk', fechaNacimiento:rm(28), sexo:'Macho', categoria:'Semental', estado:'Activo', notas:'Recien adquirido', pesos:[{fecha:rm(1),peso:95.3}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-004', tatuajeSINIIGA:'MX0100012348', raza:'Pelibuey', fechaNacimiento:rm(40), sexo:'Hembra', categoria:'Vientre', estado:'Activo', notas:'Tres partos exitosos', pesos:[{fecha:rm(3),peso:65.2}], sanidad:[{tipo:'Vacuna',fecha:rm(3),producto:'Triple Ovina',dosis:'2 ml'}] }),
+        crearAnimal({ tatuajeRancho:'R-005', tatuajeSINIIGA:'MX0100012349', raza:'Pelibuey', fechaNacimiento:rm(38), sexo:'Hembra', categoria:'Vientre', estado:'Activo', pesos:[{fecha:rm(2),peso:68.7}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-006', tatuajeSINIIGA:'MX0100012350', raza:'Katahdin', fechaNacimiento:rm(35), sexo:'Hembra', categoria:'Vientre', estado:'Activo', pesos:[{fecha:rm(1),peso:71.0}], sanidad:[{tipo:'Desparasitacion',fecha:rm(7),producto:'Albendazol',dosis:'10 mg/kg'}] }),
+        crearAnimal({ tatuajeRancho:'R-007', tatuajeSINIIGA:'MX0100012351', raza:'Pelibuey', fechaNacimiento:rm(32), sexo:'Hembra', categoria:'Vientre', estado:'Activo', pesos:[{fecha:rm(2),peso:63.8}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-008', tatuajeSINIIGA:'MX0100012352', raza:'Dorper', fechaNacimiento:rm(30), sexo:'Hembra', categoria:'Vientre', estado:'Activo', notas:'Buena maternidad', pesos:[{fecha:rm(1),peso:66.5}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-009', tatuajeSINIIGA:'MX0100012353', raza:'Pelibuey', fechaNacimiento:rm(3), sexo:'Macho', categoria:'Cordero', estado:'Activo', pesos:[{fecha:rd(60),peso:8},{fecha:rd(30),peso:14},{fecha:fechaHoy(),peso:18.5}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-010', tatuajeSINIIGA:'MX0100012354', raza:'Pelibuey', fechaNacimiento:rm(2), sexo:'Macho', categoria:'Cordero', estado:'Activo', pesos:[{fecha:rd(30),peso:10},{fecha:fechaHoy(),peso:16.2}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-011', tatuajeSINIIGA:'MX0100012355', raza:'Dorper', fechaNacimiento:rm(3), sexo:'Hembra', categoria:'Cordera', estado:'Activo', pesos:[{fecha:fechaHoy(),peso:17.8}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-012', tatuajeSINIIGA:'MX0100012356', raza:'Pelibuey', fechaNacimiento:rm(2), sexo:'Hembra', categoria:'Cordera', estado:'Activo', pesos:[{fecha:fechaHoy(),peso:15.4}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-013', tatuajeSINIIGA:'MX0100012357', raza:'Katahdin', fechaNacimiento:rm(8), sexo:'Macho', categoria:'Borrego', estado:'Activo', pesos:[{fecha:rm(2),peso:35},{fecha:fechaHoy(),peso:42.0}], sanidad:[{tipo:'Vacuna',fecha:rm(6),producto:'Triple Ovina',dosis:'1 ml'}] }),
+        crearAnimal({ tatuajeRancho:'R-014', tatuajeSINIIGA:'MX0100012358', raza:'Suffolk', fechaNacimiento:rm(9), sexo:'Macho', categoria:'Borrego', estado:'Activo', notas:'Posible candidato a semental', pesos:[{fecha:rm(2),peso:38},{fecha:fechaHoy(),peso:45.5}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-015', tatuajeSINIIGA:'MX0100012359', raza:'Pelibuey', fechaNacimiento:rm(7), sexo:'Hembra', categoria:'Borrega', estado:'Activo', pesos:[{fecha:fechaHoy(),peso:38.2}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-016', tatuajeSINIIGA:'MX0100012360', raza:'Katahdin', fechaNacimiento:rm(8), sexo:'Hembra', categoria:'Borrega', estado:'Activo', notas:'Posible reemplazo de vientre', pesos:[{fecha:fechaHoy(),peso:40.8}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-017', tatuajeSINIIGA:'MX0100012361', raza:'Cruza', fechaNacimiento:rm(10), sexo:'Macho', categoria:'Engorda', estado:'Activo', notas:'En finalizacion', pesos:[{fecha:rm(3),peso:42},{fecha:rm(1),peso:50},{fecha:fechaHoy(),peso:55.0}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-018', tatuajeSINIIGA:'MX0100012362', raza:'Cruza', fechaNacimiento:rm(11), sexo:'Macho', categoria:'Engorda', estado:'Activo', pesos:[{fecha:fechaHoy(),peso:58.5}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-019', tatuajeSINIIGA:'MX0100012363', raza:'Hampshire', fechaNacimiento:rm(12), sexo:'Macho', categoria:'Engorda', estado:'Activo', notas:'Listo para venta', pesos:[{fecha:fechaHoy(),peso:62.1}], sanidad:[] }),
+        crearAnimal({ tatuajeRancho:'R-020', tatuajeSINIIGA:'MX0100012364', raza:'Dorper', fechaNacimiento:rm(33), sexo:'Macho', categoria:'Semental', estado:'Activo', pesos:[{fecha:fechaHoy(),peso:90.7}], sanidad:[] })
+    ];
+    const r1 = animales.find(a => a.tatuajeRancho === 'R-001');
+    const r4 = animales.find(a => a.tatuajeRancho === 'R-004');
+    const r5 = animales.find(a => a.tatuajeRancho === 'R-005');
+    const r6 = animales.find(a => a.tatuajeRancho === 'R-006');
+    if (r1 && r4 && r5 && r6) {
+        const r9 = animales.find(a => a.tatuajeRancho === 'R-009');
+        const r10 = animales.find(a => a.tatuajeRancho === 'R-010');
+        const r11 = animales.find(a => a.tatuajeRancho === 'R-011');
+        const r12 = animales.find(a => a.tatuajeRancho === 'R-012');
+        if (r9) { r9.padreId = r1.id; r9.madreId = r4.id; }
+        if (r10) { r10.padreId = r1.id; r10.madreId = r5.id; }
+        if (r11) { r11.padreId = r1.id; r11.madreId = r6.id; }
+        if (r12) { r12.padreId = r1.id; r12.madreId = r4.id; }
+    }
+    guardar();
+}
+
+function init() {
+    if (!cargar() || animales.length === 0) cargarDatosIniciales();
+    setupNavigation(); setupSearch(); setupFilters(); setupSort();
+    setupModals(); setupForm(); setupExport(); setupImport();
+    setupSanidadForm(); setupPesoForm(); poblarFiltros(); renderAll();
+}
+
+function setupNavigation() {
+    $$('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            $$('.nav-btn').forEach(b => b.classList.remove('active'));
+            $$('.view').forEach(v => v.classList.remove('active'));
+            btn.classList.add('active');
+            $('#' + btn.dataset.view).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+}
+
+function setupSearch() {
+    $('#searchInput').addEventListener('input', (e) => { estado.busqueda = e.target.value.trim().toLowerCase(); estado.pagina = 1; renderTabla(); });
+}
+
+function setupFilters() {
+    const map = { 'filter-sexo': 'sexo', 'filter-categoria': 'categoria', 'filter-raza': 'raza', 'filter-estado': 'estado' };
+    Object.entries(map).forEach(([id, key]) => {
+        $('#' + id).addEventListener('change', (e) => { estado.filtros[key] = e.target.value; estado.pagina = 1; renderTabla(); });
+    });
+    $('#filter-peso-min').addEventListener('input', (e) => { estado.filtros.pesoMin = e.target.value ? parseFloat(e.target.value) : null; estado.pagina = 1; renderTabla(); });
+    $('#filter-peso-max').addEventListener('input', (e) => { estado.filtros.pesoMax = e.target.value ? parseFloat(e.target.value) : null; estado.pagina = 1; renderTabla(); });
+    $('#btn-clear-filters').addEventListener('click', () => {
+        estado.busqueda = '';
+        estado.filtros = { sexo: '', categoria: '', raza: '', estado: 'Activo', pesoMin: null, pesoMax: null };
+        $('#searchInput').value = ''; $('#filter-sexo').value = ''; $('#filter-categoria').value = '';
+        $('#filter-raza').value = ''; $('#filter-estado').value = 'Activo';
+        $('#filter-peso-min').value = ''; $('#filter-peso-max').value = '';
+        estado.pagina = 1; renderTabla();
+    });
+}
+
+function setupSort() {
+    $$('th.sortable').forEach(th => {
+        th.addEventListener('click', () => {
+            const c = th.dataset.sort;
+            if (estado.orden.campo === c) estado.orden.direccion = estado.orden.direccion === 'asc' ? 'desc' : 'asc';
+            else { estado.orden.campo = c; estado.orden.direccion = 'asc'; }
+            renderTabla();
+        });
+    });
+}
+
+function setupModals() {
+    $$('[data-close]').forEach(btn => btn.addEventListener('click', () => cerrarModal(btn.dataset.close)));
+    $$('.modal-overlay').forEach(o => o.addEventListener('click', (e) => { if (e.target === o) cerrarModal(o.id.replace('modal-','')); }));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $$('.modal-overlay.active').forEach(m => cerrarModal(m.id.replace('modal-',''))); });
+    $$('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            $$('.tab-btn').forEach(b => b.classList.remove('active'));
+            $$('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            $('#tab-' + btn.dataset.tab).classList.add('active');
+        });
+    });
+    $('#btn-add').addEventListener('click', () => abrirModalNuevo());
+    $('#btn-eliminar').addEventListener('click', () => {
+        if (!estado.animalActual) return;
+        const a = buscarPorId(estado.animalActual);
+        if (!a) return;
+        confirmar('Eliminar registro', 'Eliminar a ' + a.tatuajeRancho + '?', 'Esta accion no se puede deshacer y borrara todos sus pesajes y registros sanitarios.', () => {
+            animales = animales.filter(x => x.id !== a.id);
+            animales.forEach(x => { if (x.padreId === a.id) x.padreId = null; if (x.madreId === a.id) x.madreId = null; });
+            guardar(); renderAll(); cerrarModal('detail');
+            mostrarToast('Animal ' + a.tatuajeRancho + ' eliminado.');
+        });
+    });
+    $('#btn-confirm-action').addEventListener('click', () => {
+        if (estado.confirmCallback) { estado.confirmCallback(); estado.confirmCallback = null; }
+        cerrarModal('confirm');
+    });
+}
+
+function abrirModal(id) { $('#modal-' + id).classList.add('active'); }
+function cerrarModal(id) {
+    if (id === 'detail' && estado.formModificado) {
+        if (!confirm('Hay cambios sin guardar. Cerrar de todos modos?')) return;
+    }
+    $('#modal-' + id).classList.remove('active');
+    if (id === 'detail') { estado.animalActual = null; estado.formModificado = false; $('#form-animal').reset(); }
+    if (id === 'import') { estado.importData = null; $('#import-file').value = ''; $('#import-preview-wrap').style.display = 'none'; $('#btn-confirm-import').disabled = true; }
+}
+
+function abrirModalNuevo() {
+    estado.animalActual = null; estado.formModificado = false;
+    $('#form-animal').reset();
+    $('#detail-title').textContent = 'Nuevo Registro';
+    $('#detail-subtitle').textContent = 'Captura los datos del animal';
+    $('#btn-guardar-text').textContent = 'Guardar Registro';
+    $('#btn-eliminar').style.display = 'none';
+    $('#detail-summary').style.display = 'none';
+    $$('.tab-btn').forEach(b => { b.classList.remove('active'); b.disabled = (b.dataset.tab !== 'general'); });
+    $('.tab-btn[data-tab="general"]').classList.add('active');
+    $$('.tab-content').forEach(c => c.classList.remove('active'));
+    $('#tab-general').classList.add('active');
+    poblarSelectoresGenealogia(null);
+    $('input[name="fechaNacimiento"]').value = fechaHoy();
+    abrirModal('detail');
+    setTimeout(() => $('input[name="tatuajeRancho"]').focus(), 100);
+}
+
+function abrirModalDetalle(id) {
+    const a = buscarPorId(id);
+    if (!a) return;
+    estado.animalActual = id; estado.formModificado = false;
+    $('#detail-title').textContent = 'Detalle: ' + a.tatuajeRancho;
+    $('#detail-subtitle').textContent = a.raza + ' - ' + a.categoria;
+    $('#btn-guardar-text').textContent = 'Guardar Cambios';
+    $('#btn-eliminar').style.display = 'inline-flex';
+    $$('.tab-btn').forEach(b => b.disabled = false);
+    renderDetalleResumen(a);
+    llenarFormulario(a);
+    poblarSelectoresGenealogia(id);
+    renderTabPesos(a); renderTabSanidad(a); renderTabGenealogia(a);
+    $$('.tab-btn').forEach(b => b.classList.remove('active'));
+    $('.tab-btn[data-tab="general"]').classList.add('active');
+    $$('.tab-content').forEach(c => c.classList.remove('active'));
+    $('#tab-general').classList.add('active');
+    abrirModal('detail');
+}
+
+function renderDetalleResumen(a) {
+    const s = $('#detail-summary');
+    const peso = pesoActual(a);
+    const edad = formatearEdad(calcularEdadMeses(a.fechaNacimiento));
+    const crias = obtenerCrias(a.id).length;
+    s.style.display = 'flex';
+    s.innerHTML =
+        '<div class="detail-summary-main">' +
+            '<span class="detail-summary-id">ID: ' + escapeHtml(a.id.slice(0, 12)) + '</span>' +
+            '<span class="detail-summary-tag">' + escapeHtml(a.tatuajeRancho) + '</span>' +
+            '<span class="detail-summary-meta">' + escapeHtml(a.raza) + ' &middot; ' + escapeHtml(a.sexo) + ' &middot; ' + edad + '</span>' +
+        '</div>' +
+        '<div class="detail-summary-stats">' +
+            '<div class="summary-stat"><div class="summary-stat-label">Peso</div><div class="summary-stat-value">' + peso.toFixed(1) + ' kg</div></div>' +
+            '<div class="summary-stat"><div class="summary-stat-label">Pesajes</div><div class="summary-stat-value">' + a.pesos.length + '</div></div>' +
+            '<div class="summary-stat"><div class="summary-stat-label">Sanidad</div><div class="summary-stat-value">' + a.sanidad.length + '</div></div>' +
+            '<div class="summary-stat"><div class="summary-stat-label">Crias</div><div class="summary-stat-value">' + crias + '</div></div>' +
+        '</div>';
+}
+
+function llenarFormulario(a) {
+    const f = $('#form-animal');
+    f.id.value = a.id;
+    f.tatuajeRancho.value = a.tatuajeRancho; f.tatuajeSINIIGA.value = a.tatuajeSINIIGA;
+    f.raza.value = a.raza; f.fechaNacimiento.value = a.fechaNacimiento;
+    f.sexo.value = a.sexo; f.categoria.value = a.categoria; f.estado.value = a.estado;
+    f.padreId.value = a.padreId || ''; f.madreId.value = a.madreId || '';
+    f.notas.value = a.notas || ''; f.pesoInicial.value = '';
+}
+
+function poblarSelectoresGenealogia(idActual) {
+    const sp = $('#select-padre'), sm = $('#select-madre');
+    sp.innerHTML = '<option value="">Sin registrar</option>';
+    sm.innerHTML = '<option value="">Sin registrar</option>';
+    animales.filter(a => a.sexo === 'Macho' && a.id !== idActual).sort((x,y) => x.tatuajeRancho.localeCompare(y.tatuajeRancho)).forEach(a => {
+        const o = document.createElement('option'); o.value = a.id; o.textContent = a.tatuajeRancho + ' (' + a.raza + ')'; sp.appendChild(o);
+    });
+    animales.filter(a => a.sexo === 'Hembra' && a.id !== idActual).sort((x,y) => x.tatuajeRancho.localeCompare(y.tatuajeRancho)).forEach(a => {
+        const o = document.createElement('option'); o.value = a.id; o.textContent = a.tatuajeRancho + ' (' + a.raza + ')'; sm.appendChild(o);
+    });
+}
+
+function setupForm() {
+    const f = $('#form-animal');
+    f.addEventListener('input', () => { estado.formModificado = true; });
+    f.addEventListener('change', () => { estado.formModificado = true; });
+    $('#btn-guardar').addEventListener('click', () => {
+        if (!f.checkValidity()) { f.reportValidity(); return; }
+        guardarAnimal();
+    });
+}
+
+function guardarAnimal() {
+    const f = $('#form-animal');
+    const fd = new FormData(f);
+    const id = fd.get('id') || null;
+    const tr = fd.get('tatuajeRancho').trim();
+    const ts = fd.get('tatuajeSINIIGA').trim();
+    if (animales.find(a => a.tatuajeRancho.toLowerCase() === tr.toLowerCase() && a.id !== id)) { mostrarToast('Tatuaje rancho duplicado: ' + tr, 'danger'); return; }
+    if (animales.find(a => a.tatuajeSINIIGA.toLowerCase() === ts.toLowerCase() && a.id !== id)) { mostrarToast('SINIIGA duplicado: ' + ts, 'danger'); return; }
+    if (id) {
+        const a = buscarPorId(id); if (!a) return;
+        a.tatuajeRancho = tr; a.tatuajeSINIIGA = ts; a.raza = fd.get('raza');
+        a.fechaNacimiento = fd.get('fechaNacimiento'); a.sexo = fd.get('sexo');
+        a.categoria = fd.get('categoria'); a.estado = fd.get('estado');
+        a.padreId = fd.get('padreId') || null; a.madreId = fd.get('madreId') || null;
+        a.notas = fd.get('notas') || '';
+        guardar(); estado.formModificado = false; renderAll(); renderDetalleResumen(a);
+        mostrarToast('Cambios guardados en ' + a.tatuajeRancho + '.');
+    } else {
+        const pi = parseFloat(fd.get('pesoInicial'));
+        const nuevo = crearAnimal({
+            tatuajeRancho: tr, tatuajeSINIIGA: ts, raza: fd.get('raza'),
+            fechaNacimiento: fd.get('fechaNacimiento'), sexo: fd.get('sexo'),
+            categoria: fd.get('categoria'), estado: fd.get('estado'),
+            padreId: fd.get('padreId') || null, madreId: fd.get('madreId') || null,
+            notas: fd.get('notas') || '',
+            pesos: !isNaN(pi) && pi > 0 ? [{ fecha: fechaHoy(), peso: pi, notas: 'Peso inicial' }] : []
+        });
+        animales.unshift(nuevo);
+        guardar(); estado.formModificado = false; renderAll(); cerrarModal('detail');
+        mostrarToast('Animal ' + nuevo.tatuajeRancho + ' registrado.');
+    }
+}
+
+function setupPesoForm() {
+    $('#btn-add-peso').addEventListener('click', () => {
+        if (!estado.animalActual) { mostrarToast('Guarda primero el animal.', 'warning'); return; }
+        const fecha = $('#peso-fecha').value;
+        const peso = parseFloat($('#peso-valor').value);
+        const notas = $('#peso-notas').value;
+        if (!fecha || isNaN(peso) || peso <= 0) { mostrarToast('Ingresa fecha y peso valido.', 'danger'); return; }
+        const a = buscarPorId(estado.animalActual); if (!a) return;
+        a.pesos.push({ id: generarId(), fecha, peso, notas });
+        guardar(); renderTabPesos(a); renderDetalleResumen(a); renderAll();
+        $('#peso-fecha').value = fechaHoy(); $('#peso-valor').value = ''; $('#peso-notas').value = '';
+        mostrarToast('Pesaje registrado: ' + peso.toFixed(1) + ' kg');
+    });
+}
+
+function setupSanidadForm() {
+    $('#btn-add-sanidad').addEventListener('click', () => {
+        if (!estado.animalActual) { mostrarToast('Guarda primero el animal.', 'warning'); return; }
+        const tipo = $('#san-tipo').value;
+        const fecha = $('#san-fecha').value;
+        const producto = $('#san-producto').value.trim();
+        const dosis = $('#san-dosis').value.trim();
+        const notas = $('#san-notas').value.trim();
+        if (!fecha || !producto) { mostrarToast('Ingresa fecha y producto.', 'danger'); return; }
+        const a = buscarPorId(estado.animalActual); if (!a) return;
+        a.sanidad.push({ id: generarId(), tipo, fecha, producto, dosis, notas });
+        guardar(); renderTabSanidad(a); renderDetalleResumen(a); renderAll();
+        $('#san-fecha').value = fechaHoy(); $('#san-producto').value = '';
+        $('#san-dosis').value = ''; $('#san-notas').value = '';
+        mostrarToast(tipo + ' registrada: ' + producto);
+    });
+}
+
+function renderTabPesos(a) {
+    const lista = $('#lista-pesos');
+    const peso = pesoActual(a);
+    const ord = [...a.pesos].sort((x,y) => new Date(x.fecha) - new Date(y.fecha));
+    const total = ord.length > 1 ? (ord[ord.length-1].peso - ord[0].peso) : 0;
+    const gdp = calcularGDP(a);
+    $('#gdp-actual').textContent = peso.toFixed(1);
+    $('#gdp-total').textContent = total.toFixed(1);
+    $('#gdp-diaria').textContent = gdp.toFixed(0);
+    $('#peso-fecha').value = fechaHoy();
+    renderChartPesos(ord);
+    if (a.pesos.length === 0) { lista.innerHTML = '<div class="empty-state"><h4>Sin pesajes registrados</h4><p>Agrega el primer pesaje del animal.</p></div>'; return; }
+    const desc = [...a.pesos].sort((x,y) => new Date(y.fecha) - new Date(x.fecha));
+    lista.innerHTML = desc.map(p => {
+        const idx = ord.findIndex(o => o.id === p.id);
+        const prev = idx > 0 ? ord[idx-1] : null;
+        let delta = '';
+        if (prev) {
+            const diff = p.peso - prev.peso;
+            const dias = diasEntre(prev.fecha, p.fecha);
+            const g = dias > 0 ? (diff * 1000 / dias).toFixed(0) : 0;
+            const cls = diff >= 0 ? 'delta-up' : 'delta-down';
+            const sg = diff >= 0 ? '+' : '';
+            delta = '<span class="history-delta ' + cls + '">' + sg + diff.toFixed(1) + ' kg / ' + g + ' g/dia</span>';
+        }
+        return '<li class="history-item"><div class="history-content"><div class="history-meta">' + formatearFecha(p.fecha) + (p.notas ? ' &middot; ' + escapeHtml(p.notas) : '') + '</div><div class="history-value">' + p.peso.toFixed(1) + ' kg' + delta + '</div></div><button class="icon-btn danger" data-del-peso="' + p.id + '" title="Eliminar"><svg class="btn-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></li>';
+    }).join('');
+    $$('[data-del-peso]').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        a.pesos = a.pesos.filter(p => p.id !== b.dataset.delPeso);
+        guardar(); renderTabPesos(a); renderDetalleResumen(a); renderAll();
+        mostrarToast('Pesaje eliminado.');
+    }));
+}
+
+function renderChartPesos(ord) {
+    const svg = $('#chart-pesos');
+    if (ord.length < 2) { svg.innerHTML = '<text x="300" y="90" text-anchor="middle" fill="#5D4037" font-size="13">Se necesitan al menos 2 pesajes para mostrar el grafico</text>'; return; }
+    const w = 600, h = 180, px = 40, py = 25;
+    const minP = Math.min(...ord.map(o => o.peso));
+    const maxP = Math.max(...ord.map(o => o.peso));
+    const rg = maxP - minP || 1;
+    const minF = new Date(ord[0].fecha).getTime();
+    const maxF = new Date(ord[ord.length-1].fecha).getTime();
+    const rgF = maxF - minF || 1;
+    const pts = ord.map(o => {
+        const x = px + ((new Date(o.fecha).getTime() - minF) / rgF) * (w - px*2);
+        const y = h - py - ((o.peso - minP) / rg) * (h - py*2);
+        return { x, y, peso: o.peso };
+    });
+    const path = 'M ' + pts.map(p => p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' L ');
+    const area = path + ' L ' + pts[pts.length-1].x.toFixed(1) + ' ' + (h - py) + ' L ' + px + ' ' + (h - py) + ' Z';
+    let html = '<defs><linearGradient id="grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#558B2F" stop-opacity="0.3"/><stop offset="100%" stop-color="#558B2F" stop-opacity="0"/></linearGradient></defs>';
+    for (let i = 0; i <= 4; i++) {
+        const y = py + (i * (h - py*2) / 4);
+        const v = (maxP - (i * rg / 4)).toFixed(1);
+        html += '<line x1="' + px + '" y1="' + y + '" x2="' + (w-px) + '" y2="' + y + '" stroke="#D7CCC8" stroke-width="1"/>';
+        html += '<text x="' + (px-6) + '" y="' + (y+4) + '" text-anchor="end" fill="#5D4037" font-size="10">' + v + '</text>';
+    }
+    html += '<path d="' + area + '" fill="url(#grad)"/>';
+    html += '<path d="' + path + '" fill="none" stroke="#558B2F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    pts.forEach(p => {
+        html += '<circle cx="' + p.x + '" cy="' + p.y + '" r="4" fill="#FBC02D" stroke="#558B2F" stroke-width="2"/>';
+        html += '<text x="' + p.x + '" y="' + (p.y-10) + '" text-anchor="middle" fill="#33691E" font-size="10" font-weight="600">' + p.peso.toFixed(1) + '</text>';
+    });
+    svg.innerHTML = html;
+}
+
+function renderTabSanidad(a) {
+    const lista = $('#lista-sanidad');
+    $('#san-fecha').value = fechaHoy();
+    if (a.sanidad.length === 0) { lista.innerHTML = '<div class="empty-state"><h4>Sin eventos sanitarios</h4><p>Registra vacunas, desparasitaciones o tratamientos.</p></div>'; return; }
+    const ord = [...a.sanidad].sort((x,y) => new Date(y.fecha) - new Date(x.fecha));
+    lista.innerHTML = ord.map(s => {
+        const cls = s.tipo === 'Vacuna' ? 'vacuna' : (s.tipo === 'Desparasitacion' ? 'desparasitacion' : 'tratamiento');
+        return '<li class="history-item ' + cls + '"><div class="history-content"><div class="history-meta">' + formatearFecha(s.fecha) + ' &middot; <strong>' + escapeHtml(s.tipo) + '</strong></div><div class="history-title">' + escapeHtml(s.producto) + (s.dosis ? ' &mdash; ' + escapeHtml(s.dosis) : '') + '</div>' + (s.notas ? '<div class="history-detail">' + escapeHtml(s.notas) + '</div>' : '') + '</div><button class="icon-btn danger" data-del-sanidad="' + s.id + '" title="Eliminar"><svg class="btn-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></li>';
+    }).join('');
+    $$('[data-del-sanidad]').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        a.sanidad = a.sanidad.filter(s => s.id !== b.dataset.delSanidad);
+        guardar(); renderTabSanidad(a); renderDetalleResumen(a); renderAll();
+        mostrarToast('Evento eliminado.');
+    }));
+}
+
+function renderTabGenealogia(a) {
+    const padre = a.padreId ? buscarPorId(a.padreId) : null;
+    const madre = a.madreId ? buscarPorId(a.madreId) : null;
+    const crias = obtenerCrias(a.id);
+    $('#gen-padre').innerHTML = padre ? '<a class="genealogy-link" data-go="' + padre.id + '">' + escapeHtml(padre.tatuajeRancho) + '</a><div style="font-size:0.85rem; color:var(--color-text-soft); margin-top:0.25rem;">' + escapeHtml(padre.raza) + ' &middot; ' + escapeHtml(padre.categoria) + '</div>' : '<span class="genealogy-empty">Sin registrar</span>';
+    $('#gen-madre').innerHTML = madre ? '<a class="genealogy-link" data-go="' + madre.id + '">' + escapeHtml(madre.tatuajeRancho) + '</a><div style="font-size:0.85rem; color:var(--color-text-soft); margin-top:0.25rem;">' + escapeHtml(madre.raza) + ' &middot; ' + escapeHtml(madre.categoria) + '</div>' : '<span class="genealogy-empty">Sin registrar</span>';
+    $('#crias-count').textContent = '(' + crias.length + ')';
+    if (crias.length === 0) $('#gen-crias').innerHTML = '<span class="genealogy-empty">No hay crias registradas como descendencia.</span>';
+    else $('#gen-crias').innerHTML = crias.map(c => '<div class="cria-chip" data-go="' + c.id + '"><span class="cria-tag">' + escapeHtml(c.tatuajeRancho) + '</span><span style="font-size:0.78rem; color:var(--color-text-soft);">' + escapeHtml(c.sexo) + '</span></div>').join('');
+    $$('#tab-genealogia [data-go]').forEach(el => el.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = el.dataset.go;
+        cerrarModal('detail');
+        setTimeout(() => abrirModalDetalle(id), 250);
+    }));
+}
+
+function setupExport() { $('#btn-export').addEventListener('click', exportarCSV); }
+
+function exportarCSV() {
+    if (animales.length === 0) { mostrarToast('No hay registros.', 'warning'); return; }
+    const headers = ['Tatuaje Rancho','SINIIGA','Raza','Fecha Nacimiento','Edad (meses)','Sexo','Categoria','Peso Actual (kg)','Estado','Padre','Madre','Notas','Pesajes','Eventos Sanidad'];
+    const filas = animales.map(a => {
+        const padre = a.padreId ? (buscarPorId(a.padreId) || {}).tatuajeRancho || '' : '';
+        const madre = a.madreId ? (buscarPorId(a.madreId) || {}).tatuajeRancho || '' : '';
+        return [a.tatuajeRancho, a.tatuajeSINIIGA, a.raza, a.fechaNacimiento, calcularEdadMeses(a.fechaNacimiento), a.sexo, a.categoria, pesoActual(a).toFixed(1), a.estado, padre, madre, a.notas, a.pesos.length, a.sanidad.length];
+    });
+    const esc = (v) => { const s = String(v == null ? '' : v); return (s.includes(',') || s.includes('"') || s.includes('\n')) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = '\uFEFF' + [headers, ...filas].map(f => f.map(esc).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'inventario_ovinos_' + fechaHoy() + '.csv';
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    mostrarToast('Exportados ' + animales.length + ' registros.');
+}
+
+function setupImport() {
+    $('#btn-import').addEventListener('click', () => abrirModal('import'));
+    $('#import-file').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => parsearCSV(ev.target.result);
+        r.readAsText(f, 'UTF-8');
+    });
+    $('#btn-confirm-import').addEventListener('click', () => {
+        if (!estado.importData) return;
+        const validos = estado.importData.filter(d => !d._error);
+        validos.forEach(d => {
+            animales.unshift(crearAnimal({
+                tatuajeRancho: d.tatuajeRancho, tatuajeSINIIGA: d.tatuajeSINIIGA,
+                raza: d.raza || 'Cruza', fechaNacimiento: d.fechaNacimiento || fechaHoy(),
+                sexo: d.sexo, categoria: d.categoria, estado: d.estado || 'Activo',
+                pesos: d.peso ? [{ fecha: fechaHoy(), peso: parseFloat(d.peso), notas: 'Importado' }] : []
+            }));
+        });
+        guardar(); cerrarModal('import'); renderAll();
+        mostrarToast('Importados ' + validos.length + ' registros.');
+    });
+}
+
+function parsearCSV(txt) {
+    const lim = txt.replace(/^\uFEFF/, '');
+    const ls = lim.split(/\r?\n/).filter(l => l.trim());
+    if (ls.length < 2) { mostrarToast('Archivo sin datos validos.', 'danger'); return; }
+    const pl = (line) => {
+        const r = []; let c = ''; let q = false;
+        for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') { if (q && line[i+1] === '"') { c += '"'; i++; } else q = !q; }
+            else if (ch === ',' && !q) { r.push(c); c = ''; } else c += ch;
+        }
+        r.push(c); return r.map(s => s.trim());
+    };
+    const h = pl(ls[0]).map(x => x.toLowerCase());
+    const iR = h.findIndex(x => x.includes('rancho'));
+    const iS = h.findIndex(x => x.includes('siniiga'));
+    const iRa = h.findIndex(x => x.includes('raza'));
+    const iF = h.findIndex(x => x.includes('nacimiento') || x.includes('fecha'));
+    const iSx = h.findIndex(x => x.includes('sexo'));
+    const iC = h.findIndex(x => x.includes('categoria'));
+    const iP = h.findIndex(x => x.includes('peso'));
+    const iE = h.findIndex(x => x === 'estado');
+    if (iR < 0 || iS < 0) { mostrarToast('Faltan columnas Tatuaje Rancho y SINIIGA.', 'danger'); return; }
+    const datos = [];
+    for (let i = 1; i < ls.length; i++) {
+        const c = pl(ls[i]);
+        const it = {
+            tatuajeRancho: c[iR] || '', tatuajeSINIIGA: c[iS] || '',
+            raza: iRa >= 0 ? c[iRa] : 'Cruza',
+            fechaNacimiento: iF >= 0 ? c[iF] : '',
+            sexo: iSx >= 0 ? c[iSx] : 'Macho',
+            categoria: iC >= 0 ? c[iC] : 'Cordero',
+            peso: iP >= 0 ? c[iP] : '',
+            estado: iE >= 0 ? c[iE] : 'Activo'
+        };
+        if (!it.tatuajeRancho || !it.tatuajeSINIIGA) it._error = 'Faltan datos';
+        else if (animales.some(a => a.tatuajeRancho === it.tatuajeRancho)) it._error = 'Tatuaje rancho duplicado';
+        else if (animales.some(a => a.tatuajeSINIIGA === it.tatuajeSINIIGA)) it._error = 'SINIIGA duplicado';
+        datos.push(it);
+    }
+    estado.importData = datos;
+    const validos = datos.filter(d => !d._error).length;
+    $('#import-preview-wrap').style.display = 'block';
+    $('#import-preview').innerHTML = datos.slice(0, 50).map(d => {
+        const cls = d._error ? 'error' : '';
+        return '<div class="import-preview-row ' + cls + '"><span><strong>' + escapeHtml(d.tatuajeRancho) + '</strong> &middot; ' + escapeHtml(d.tatuajeSINIIGA) + ' &middot; ' + escapeHtml(d.raza) + '</span><span>' + (d._error || (d.sexo + ' / ' + d.categoria)) + '</span></div>';
+    }).join('');
+    $('#btn-confirm-import').disabled = validos === 0;
+    $('#btn-confirm-import').textContent = 'Importar ' + validos + ' registros';
+}
+
+function poblarFiltros() {
+    $('#filter-categoria').innerHTML = '<option value="">Todas</option>' + CATEGORIAS.map(c => '<option value="' + c + '">' + c + '</option>').join('');
+    $('#filter-raza').innerHTML = '<option value="">Todas</option>' + RAZAS.map(r => '<option value="' + r + '">' + r + '</option>').join('');
+}
+
+function getFiltrados() {
+    return animales.filter(a => {
+        const f = estado.filtros;
+        if (f.estado && a.estado !== f.estado) return false;
+        if (f.sexo && a.sexo !== f.sexo) return false;
+        if (f.categoria && a.categoria !== f.categoria) return false;
+        if (f.raza && a.raza !== f.raza) return false;
+        const peso = pesoActual(a);
+        if (f.pesoMin !== null && peso < f.pesoMin) return false;
+        if (f.pesoMax !== null && peso > f.pesoMax) return false;
+        if (estado.busqueda) {
+            const q = estado.busqueda;
+            return a.tatuajeRancho.toLowerCase().includes(q) ||
+                   a.tatuajeSINIIGA.toLowerCase().includes(q) ||
+                   (a.notas || '').toLowerCase().includes(q) ||
+                   a.raza.toLowerCase().includes(q);
+        }
+        return true;
+    });
+}
+
+function ordenar(lista) {
+    const { campo, direccion } = estado.orden;
+    const fc = direccion === 'asc' ? 1 : -1;
+    return [...lista].sort((a, b) => {
+        let va, vb;
+        if (campo === 'peso') { va = pesoActual(a); vb = pesoActual(b); }
+        else if (campo === 'edad') { va = calcularEdadMeses(a.fechaNacimiento); vb = calcularEdadMeses(b.fechaNacimiento); }
+        else { va = a[campo]; vb = b[campo]; }
+        if (typeof va === 'string') return va.localeCompare(vb) * fc;
+        return ((va || 0) - (vb || 0)) * fc;
+    });
+}
+
+function renderAll() {
+    renderDashboard(); renderTabla(); renderSementales(); renderVientres(); renderSanidad();
+}
+
+function renderDashboard() {
+    const act = animales.filter(a => a.estado === 'Activo');
+    const sem = act.filter(a => a.categoria === 'Semental');
+    const vie = act.filter(a => a.categoria === 'Vientre');
+    const ps = act.map(a => pesoActual(a)).filter(p => p > 0);
+    const prom = ps.length > 0 ? (ps.reduce((s,p) => s+p, 0) / ps.length) : 0;
+    const min = ps.length > 0 ? Math.min(...ps) : 0;
+    const max = ps.length > 0 ? Math.max(...ps) : 0;
+    const tot = ps.reduce((s,p) => s+p, 0);
+    const sr = [...ps].sort((a,b) => a-b);
+    const med = sr.length === 0 ? 0 : (sr.length % 2 === 0 ? (sr[sr.length/2-1] + sr[sr.length/2])/2 : sr[Math.floor(sr.length/2)]);
+    const al = obtenerAlertas();
+    $('#m-total').textContent = act.length;
+    $('#m-total-detail').textContent = act.length === 1 ? 'Cabeza en el rebano' : 'Cabezas en el rebano';
+    $('#m-sementales').textContent = sem.length;
+    $('#m-vientres').textContent = vie.length;
+    $('#m-peso').textContent = prom.toFixed(1);
+    $('#m-alertas').textContent = al.length;
+    $('#m-peso-min').textContent = min.toFixed(1);
+    $('#m-peso-max').textContent = max.toFixed(1);
+    $('#m-peso-total').textContent = tot.toFixed(1);
+    $('#m-peso-mediana').textContent = med.toFixed(1);
+    const m = act.filter(a => a.sexo === 'Macho').length;
+    const h = act.filter(a => a.sexo === 'Hembra').length;
+    renderDistribucion('#dist-sexo', [{ label: 'Machos', count: m, total: m+h }, { label: 'Hembras', count: h, total: m+h }]);
+    const cs = {}; act.forEach(a => cs[a.categoria] = (cs[a.categoria] || 0) + 1);
+    renderDistribucion('#dist-categoria', Object.entries(cs).map(([l,c]) => ({label:l, count:c, total:act.length})).sort((a,b) => b.count-a.count));
+    const rs = {}; act.forEach(a => rs[a.raza] = (rs[a.raza] || 0) + 1);
+    renderDistribucion('#dist-raza', Object.entries(rs).map(([l,c]) => ({label:l, count:c, total:act.length})).sort((a,b) => b.count-a.count));
+    renderAlertas(al);
+}
+
+function renderDistribucion(sel, items) {
+    const ul = $(sel);
+    if (items.length === 0 || items[0].total === 0) { ul.innerHTML = '<li class="distribution-item"><span class="dist-label">Sin datos</span></li>'; return; }
+    ul.innerHTML = items.map(i => {
+        const pct = i.total > 0 ? (i.count / i.total * 100) : 0;
+        return '<li class="distribution-item"><span class="dist-label">' + escapeHtml(i.label) + '</span><div class="dist-bar-wrap"><div class="dist-bar" style="width:' + pct.toFixed(1) + '%"></div></div><span class="dist-count">' + i.count + '</span></li>';
+    }).join('');
+}
+
+function obtenerAlertas() {
+    const hoy = new Date();
+    const al = [];
+    animales.filter(a => a.estado === 'Activo').forEach(a => {
+        const uv = a.sanidad.filter(s => s.tipo === 'Vacuna').sort((x,y) => new Date(y.fecha) - new Date(x.fecha))[0];
+        const ed = calcularEdadMeses(a.fechaNacimiento);
+        if (ed >= 4) {
+            if (!uv) al.push({ animalId: a.id, tipo: 'Vacunacion', titulo: a.tatuajeRancho + ' sin vacunas registradas', desc: 'Animal de ' + formatearEdad(ed) + ' sin esquema de vacunacion', prioridad: 'danger' });
+            else { const d = diasEntre(uv.fecha, hoy); if (d > 365) al.push({ animalId: a.id, tipo: 'Vacunacion', titulo: a.tatuajeRancho + ' requiere refuerzo', desc: 'Ultima vacuna hace ' + Math.floor(d/30) + ' meses', prioridad: 'warning' }); }
+        }
+        const ud = a.sanidad.filter(s => s.tipo === 'Desparasitacion').sort((x,y) => new Date(y.fecha) - new Date(x.fecha))[0];
+        if (ed >= 3) {
+            if (!ud) al.push({ animalId: a.id, tipo: 'Desparasitacion', titulo: a.tatuajeRancho + ' sin desparasitacion', desc: 'No tiene registro de desparasitacion', prioridad: 'warning' });
+            else { const d = diasEntre(ud.fecha, hoy); if (d > 180) al.push({ animalId: a.id, tipo: 'Desparasitacion', titulo: a.tatuajeRancho + ' desparasitacion vencida', desc: 'Ultima hace ' + Math.floor(d/30) + ' meses', prioridad: 'warning' }); }
+        }
+        const up = [...a.pesos].sort((x,y) => new Date(y.fecha) - new Date(x.fecha))[0];
+        if (up) { const d = diasEntre(up.fecha, hoy); if (d > 90) al.push({ animalId: a.id, tipo: 'Pesaje', titulo: a.tatuajeRancho + ' sin pesaje reciente', desc: 'Ultimo pesaje hace ' + d + ' dias', prioridad: 'info' }); }
+    });
+    return al.sort((a,b) => { const p = { danger:0, warning:1, info:2 }; return (p[a.prioridad]||9) - (p[b.prioridad]||9); });
+}
+
+function renderAlertas(al) {
+    const lista = $('#alertas-list');
+    $('#alertas-badge').textContent = al.length;
+    if (al.length === 0) { lista.innerHTML = '<li style="padding:1rem; text-align:center; color:var(--color-text-soft); font-size:0.9rem;">No hay alertas activas. El rebano esta al dia.</li>'; return; }
+    lista.innerHTML = al.slice(0, 12).map(a => '<li class="alert-item ' + a.prioridad + '" data-go="' + a.animalId + '"><div class="alert-content"><div class="alert-title">' + escapeHtml(a.titulo) + '</div><div class="alert-desc">' + escapeHtml(a.desc) + '</div></div><div class="alert-date">' + escapeHtml(a.tipo) + '</div></li>').join('');
+    $$('#alertas-list [data-go]').forEach(el => el.addEventListener('click', () => abrirModalDetalle(el.dataset.go)));
+}
+
+function renderTabla() {
+    const fl = getFiltrados();
+    const ord = ordenar(fl);
+    const tp = Math.max(1, Math.ceil(ord.length / PAGE_SIZE));
+    if (estado.pagina > tp) estado.pagina = tp;
+    const ini = (estado.pagina - 1) * PAGE_SIZE;
+    const pg = ord.slice(ini, ini + PAGE_SIZE);
+    const tb = $('#tabla-body');
+    $('#result-count').textContent = fl.length;
+    $('#result-total').textContent = animales.length;
+    const fa = [estado.busqueda ? 'b' : null, estado.filtros.sexo, estado.filtros.categoria, estado.filtros.raza, estado.filtros.estado !== 'Activo' ? estado.filtros.estado : null, estado.filtros.pesoMin, estado.filtros.pesoMax].filter(Boolean).length;
+    $('#result-filter').textContent = fa > 0 ? fa + ' filtro(s) aplicado(s)' : '';
+    $$('th.sortable').forEach(th => {
+        th.classList.remove('sort-asc', 'sort-desc');
+        const sp = th.querySelector('.sort-indicator'); sp.textContent = '';
+        if (th.dataset.sort === estado.orden.campo) { th.classList.add('sort-' + estado.orden.direccion); sp.textContent = estado.orden.direccion === 'asc' ? '^' : 'v'; }
+    });
+    if (pg.length === 0) {
+        tb.innerHTML = '<tr><td colspan="9"><div class="empty-state"><h4>Sin resultados</h4><p>' + (fa > 0 ? 'No se encontraron animales con los filtros aplicados.' : 'Aun no hay registros. Agrega el primer animal.') + '</p></div></td></tr>';
+        $('#pagination').innerHTML = ''; return;
+    }
+    tb.innerHTML = pg.map(a => {
+        const sx = a.sexo === 'Macho' ? '<span class="tag tag-male">Macho</span>' : '<span class="tag tag-female">Hembra</span>';
+        let et;
+        if (a.estado === 'Activo') et = '<span class="tag tag-active">Activo</span>';
+        else if (a.estado === 'Vendido') et = '<span class="tag tag-sold">Vendido</span>';
+        else if (a.estado === 'Baja') et = '<span class="tag tag-dead">Baja</span>';
+        else et = '<span class="tag tag-inactive">' + escapeHtml(a.estado) + '</span>';
+        const p = pesoActual(a);
+        const ed = formatearEdad(calcularEdadMeses(a.fechaNacimiento));
+        return '<tr data-id="' + a.id + '"><td><strong>' + escapeHtml(a.tatuajeRancho) + '</strong></td><td>' + escapeHtml(a.tatuajeSINIIGA) + '</td><td>' + escapeHtml(a.raza) + '</td><td>' + sx + '</td><td><span class="tag-cat">' + escapeHtml(a.categoria) + '</span></td><td>' + ed + '</td><td><strong>' + (p > 0 ? p.toFixed(1) + ' kg' : '-') + '</strong></td><td>' + et + '</td><td><div class="row-actions"><button class="icon-btn" data-detail="' + a.id + '" title="Ver"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button><button class="icon-btn danger" data-quickdel="' + a.id + '" title="Eliminar"><svg class="btn-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></div></td></tr>';
+    }).join('');
+    $$('tbody tr[data-id]').forEach(tr => tr.addEventListener('click', (e) => { if (e.target.closest('[data-quickdel]')) return; abrirModalDetalle(tr.dataset.id); }));
+    $$('[data-detail]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); abrirModalDetalle(b.dataset.detail); }));
+    $$('[data-quickdel]').forEach(b => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = b.dataset.quickdel;
+        const a = buscarPorId(id); if (!a) return;
+        confirmar('Eliminar registro', 'Eliminar a ' + a.tatuajeRancho + '?', 'Esta accion no se puede deshacer.', () => {
+            animales = animales.filter(x => x.id !== id);
+            animales.forEach(x => { if (x.padreId === id) x.padreId = null; if (x.madreId === id) x.madreId = null; });
+            guardar(); renderAll(); mostrarToast('Animal eliminado.');
+        });
+    }));
+    renderPaginacion(tp);
+}
+
+function renderPaginacion(tp) {
+    const c = $('#pagination');
+    if (tp <= 1) { c.innerHTML = ''; return; }
+    let h = '<span class="pagination-info">Pagina ' + estado.pagina + ' de ' + tp + '</span><div class="pagination-controls">';
+    h += '<button class="page-btn" data-pg="prev"' + (estado.pagina === 1 ? ' disabled' : '') + '>&lt;</button>';
+    const st = Math.max(1, estado.pagina - 2);
+    const en = Math.min(tp, st + 4);
+    if (st > 1) { h += '<button class="page-btn" data-pg="1">1</button>'; if (st > 2) h += '<span style="padding:0 0.3rem;">...</span>'; }
+    for (let i = st; i <= en; i++) h += '<button class="page-btn ' + (i === estado.pagina ? 'active' : '') + '" data-pg="' + i + '">' + i + '</button>';
+    if (en < tp) { if (en < tp - 1) h += '<span style="padding:0 0.3rem;">...</span>'; h += '<button class="page-btn" data-pg="' + tp + '">' + tp + '</button>'; }
+    h += '<button class="page-btn" data-pg="next"' + (estado.pagina === tp ? ' disabled' : '') + '>&gt;</button></div>';
+    c.innerHTML = h;
+    $$('[data-pg]').forEach(b => b.addEventListener('click', () => {
+        const v = b.dataset.pg;
+        if (v === 'prev') estado.pagina = Math.max(1, estado.pagina - 1);
+        else if (v === 'next') estado.pagina = Math.min(tp, estado.pagina + 1);
+        else estado.pagina = parseInt(v);
+        renderTabla();
+        window.scrollTo({ top: $('#inventario').offsetTop - 80, behavior: 'smooth' });
+    }));
+}
+
+function renderSementales() {
+    const sem = animales.filter(a => a.categoria === 'Semental' && a.estado === 'Activo');
+    const grid = $('#sementales-grid');
+    const tot = sem.length;
+    const ps = sem.map(s => pesoActual(s)).filter(p => p > 0);
+    const avg = ps.length > 0 ? (ps.reduce((s,p) => s+p, 0) / ps.length) : 0;
+    const tp = ps.reduce((s,p) => s+p, 0);
+    const tc = sem.reduce((s,x) => s + obtenerCrias(x.id).length, 0);
+    $('#s-count').textContent = tot;
+    $('#s-avg').textContent = avg.toFixed(1);
+    $('#s-total').textContent = tp.toFixed(1);
+    $('#s-crias').textContent = tc;
+    if (tot === 0) { grid.innerHTML = '<div class="panel" style="grid-column:1/-1;"><div class="empty-state"><h4>Sin sementales</h4><p>Agrega un animal con categoria Semental.</p></div></div>'; return; }
+    grid.innerHTML = sem.map((s, i) => {
+        const p = pesoActual(s); const ed = formatearEdad(calcularEdadMeses(s.fechaNacimiento)); const c = obtenerCrias(s.id).length;
+        return '<div class="animal-card" data-go="' + s.id + '"><div class="animal-card-header"><span class="card-badge">Activo</span><div class="card-id">Reproductor ' + String(i+1).padStart(2,'0') + '</div><div class="card-tag">' + escapeHtml(s.tatuajeRancho) + '</div></div><div class="card-body"><div class="card-row"><span class="card-key">SINIIGA</span><span class="card-val">' + escapeHtml(s.tatuajeSINIIGA) + '</span></div><div class="card-row"><span class="card-key">Raza</span><span class="card-val">' + escapeHtml(s.raza) + '</span></div><div class="card-row"><span class="card-key">Edad</span><span class="card-val">' + ed + '</span></div><div class="card-row"><span class="card-key">Peso</span><span class="card-val card-weight">' + p.toFixed(1) + ' kg</span></div><div class="card-row"><span class="card-key">Crias</span><span class="card-val">' + c + '</span></div></div></div>';
+    }).join('');
+    $$('#sementales-grid [data-go]').forEach(el => el.addEventListener('click', () => abrirModalDetalle(el.dataset.go)));
+}
+
+function renderVientres() {
+    const vie = animales.filter(a => a.categoria === 'Vientre' && a.estado === 'Activo');
+    const grid = $('#vientres-grid');
+    const tot = vie.length;
+    const ps = vie.map(v => pesoActual(v)).filter(p => p > 0);
+    const avg = ps.length > 0 ? (ps.reduce((s,p) => s+p, 0) / ps.length) : 0;
+    const tc = vie.reduce((s,v) => s + obtenerCrias(v.id).length, 0);
+    const pc = tot > 0 ? tc / tot : 0;
+    $('#v-count').textContent = tot;
+    $('#v-avg').textContent = avg.toFixed(1);
+    $('#v-crias').textContent = tc;
+    $('#v-prom-crias').textContent = pc.toFixed(1);
+    if (tot === 0) { grid.innerHTML = '<div class="panel" style="grid-column:1/-1;"><div class="empty-state"><h4>Sin vientres</h4><p>Agrega una hembra con categoria Vientre.</p></div></div>'; return; }
+    grid.innerHTML = vie.map((v, i) => {
+        const p = pesoActual(v); const ed = formatearEdad(calcularEdadMeses(v.fechaNacimiento)); const c = obtenerCrias(v.id).length;
+        return '<div class="animal-card vientre" data-go="' + v.id + '"><div class="animal-card-header"><span class="card-badge">Activa</span><div class="card-id">Vientre ' + String(i+1).padStart(2,'0') + '</div><div class="card-tag">' + escapeHtml(v.tatuajeRancho) + '</div></div><div class="card-body"><div class="card-row"><span class="card-key">SINIIGA</span><span class="card-val">' + escapeHtml(v.tatuajeSINIIGA) + '</span></div><div class="card-row"><span class="card-key">Raza</span><span class="card-val">' + escapeHtml(v.raza) + '</span></div><div class="card-row"><span class="card-key">Edad</span><span class="card-val">' + ed + '</span></div><div class="card-row"><span class="card-key">Peso</span><span class="card-val card-weight">' + p.toFixed(1) + ' kg</span></div><div class="card-row"><span class="card-key">Crias</span><span class="card-val">' + c + '</span></div></div></div>';
+    }).join('');
+    $$('#vientres-grid [data-go]').forEach(el => el.addEventListener('click', () => abrirModalDetalle(el.dataset.go)));
+}
+
+function renderSanidad() {
+    const tv = animales.reduce((s,a) => s + a.sanidad.filter(x => x.tipo === 'Vacuna').length, 0);
+    const td = animales.reduce((s,a) => s + a.sanidad.filter(x => x.tipo === 'Desparasitacion').length, 0);
+    const tt = animales.reduce((s,a) => s + a.sanidad.filter(x => x.tipo === 'Tratamiento').length, 0);
+    const al = obtenerAlertas();
+    $('#san-vacunas').textContent = tv;
+    $('#san-despara').textContent = td;
+    $('#san-trat').textContent = tt;
+    $('#san-alertas').textContent = al.length;
+    const lp = $('#san-pendientes');
+    $('#san-pendientes-badge').textContent = al.length;
+    if (al.length === 0) lp.innerHTML = '<li style="padding:1rem; text-align:center; color:var(--color-text-soft); font-size:0.9rem;">Todo el rebano esta al dia.</li>';
+    else lp.innerHTML = al.slice(0, 15).map(a => '<li class="alert-item ' + a.prioridad + '" data-go="' + a.animalId + '"><div class="alert-content"><div class="alert-title">' + escapeHtml(a.titulo) + '</div><div class="alert-desc">' + escapeHtml(a.desc) + '</div></div><div class="alert-date">' + escapeHtml(a.tipo) + '</div></li>').join('');
+    const ev = [];
+    animales.forEach(a => a.sanidad.forEach(s => ev.push(Object.assign({}, s, { animal: a }))));
+    ev.sort((x,y) => new Date(y.fecha) - new Date(x.fecha));
+    const lr = $('#san-recientes');
+    if (ev.length === 0) lr.innerHTML = '<li style="padding:1rem; text-align:center; color:var(--color-text-soft); font-size:0.9rem;">No hay eventos registrados.</li>';
+    else lr.innerHTML = ev.slice(0, 15).map(e => '<li class="alert-item info" data-go="' + e.animal.id + '"><div class="alert-content"><div class="alert-title">' + escapeHtml(e.animal.tatuajeRancho) + ' &middot; ' + escapeHtml(e.tipo) + '</div><div class="alert-desc">' + escapeHtml(e.producto) + (e.dosis ? ' (' + escapeHtml(e.dosis) + ')' : '') + '</div></div><div class="alert-date">' + formatearFecha(e.fecha) + '</div></li>').join('');
+    $$('#san-pendientes [data-go], #san-recientes [data-go]').forEach(el => el.addEventListener('click', () => abrirModalDetalle(el.dataset.go)));
+}
+
+function confirmar(titulo, mensaje, detalle, callback) {
+    $('#confirm-title').textContent = titulo;
+    $('#confirm-message').textContent = mensaje;
+    $('#confirm-detail').textContent = detalle || '';
+    estado.confirmCallback = callback;
+    abrirModal('confirm');
+}
+
+function mostrarToast(msg, tipo) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.remove('danger', 'warning');
+    if (tipo) t.classList.add(tipo);
+    t.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
